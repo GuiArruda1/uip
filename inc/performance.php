@@ -60,3 +60,4 @@ function uip_defer_theme_scripts( $tag, $handle, $src ) {
     return $tag;
 }
 add_filter( 'script_loader_tag', 'uip_defer_theme_scripts', 10, 3 );
+
