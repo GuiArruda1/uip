@@ -16,6 +16,33 @@ define( 'UIP_THEME_DIR', get_stylesheet_directory() );
 define( 'UIP_THEME_URI', get_stylesheet_directory_uri() );
 
 /**
+ * Resolve theme asset path, URI, and version, preferring minified files unless SCRIPT_DEBUG is enabled.
+ *
+ * @param string $relative_path Path relative to theme root (e.g. '/css/custom.css').
+ * @return array|false Array with 'path', 'uri', 'ver', or false if missing.
+ */
+function uip_get_asset( $relative_path ) {
+    $use_min = ! ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG );
+    if ( $use_min ) {
+        $min_path = preg_replace( '/\.(css|js)$/', '.min.$1', $relative_path );
+        if ( $min_path && file_exists( UIP_THEME_DIR . $min_path ) ) {
+            $relative_path = $min_path;
+        }
+    }
+
+    $full_path = UIP_THEME_DIR . $relative_path;
+    if ( ! file_exists( $full_path ) ) {
+        return false;
+    }
+
+    return array(
+        'path' => $full_path,
+        'uri'  => UIP_THEME_URI . $relative_path,
+        'ver'  => filemtime( $full_path ),
+    );
+}
+
+/**
  * Enqueue child theme scripts and styles
  */
 function uip_enqueue_scripts() {
@@ -26,14 +53,15 @@ function uip_enqueue_scripts() {
     wp_enqueue_style( 'uip-style', get_stylesheet_uri(), array( 'hello-elementor' ), UIP_THEME_VERSION );
 
     // Modular custom CSS if present
-    if ( file_exists( UIP_THEME_DIR . '/css/custom.css' ) ) {
-        $custom_css_ver = filemtime( UIP_THEME_DIR . '/css/custom.css' );
-        wp_enqueue_style( 'uip-custom', UIP_THEME_URI . '/css/custom.css', array( 'uip-style' ), $custom_css_ver );
+    $custom_css = uip_get_asset( '/css/custom.css' );
+    if ( $custom_css ) {
+        wp_enqueue_style( 'uip-custom', $custom_css['uri'], array( 'uip-style' ), $custom_css['ver'] );
     }
 
     // Modular custom Vanilla JS if present
-    if ( file_exists( UIP_THEME_DIR . '/js/custom.js' ) ) {
-        wp_enqueue_script( 'uip-custom', UIP_THEME_URI . '/js/custom.js', array(), UIP_THEME_VERSION, true );
+    $custom_js = uip_get_asset( '/js/custom.js' );
+    if ( $custom_js ) {
+        wp_enqueue_script( 'uip-custom', $custom_js['uri'], array(), $custom_js['ver'], true );
     }
 }
 add_action( 'wp_enqueue_scripts', 'uip_enqueue_scripts', 99 );

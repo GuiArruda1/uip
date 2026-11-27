@@ -93,14 +93,16 @@ add_action( 'wp_body_open', 'uip_inject_gtm_body', 1 );
  * Enqueue tracking JS listener script
  */
 function uip_enqueue_tracking_scripts() {
-    $file_path = UIP_THEME_DIR . '/js/uip-tracking.js';
-    if ( file_exists( $file_path ) ) {
-        $version = filemtime( $file_path );
+    $tracking_js = function_exists( 'uip_get_asset' )
+        ? uip_get_asset( '/js/uip-tracking.js' )
+        : false;
+
+    if ( $tracking_js ) {
         wp_enqueue_script(
             'uip-tracking',
-            UIP_THEME_URI . '/js/uip-tracking.js',
+            $tracking_js['uri'],
             array( 'jquery' ),
-            $version,
+            $tracking_js['ver'],
             true
         );
 
@@ -118,3 +120,4 @@ function uip_enqueue_tracking_scripts() {
     }
 }
 add_action( 'wp_enqueue_scripts', 'uip_enqueue_tracking_scripts', 100 );
+
