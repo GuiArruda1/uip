@@ -189,11 +189,23 @@ function uip_replace_jet_map_with_leaflet( $content, $widget ) {
     ob_start();
     ?>
     <style>
+        .elementor-widget-jet-map,
+        .elementor-widget-jet-map .elementor-widget-container {
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+            position: relative;
+            z-index: 0;
+        }
         #<?php echo esc_attr( $map_dom_id ); ?> {
             width: 100%;
+            max-width: 100%;
             height: <?php echo esc_attr( $height_desk ); ?>px;
             background-color: #f5f5f5;
-            z-index: 1;
+            position: relative;
+            z-index: 0;
+            isolation: isolate;
+            overflow: hidden;
         }
         @media (max-width: 767px) {
             #<?php echo esc_attr( $map_dom_id ); ?> {
@@ -202,6 +214,10 @@ function uip_replace_jet_map_with_leaflet( $content, $widget ) {
         }
         #<?php echo esc_attr( $map_dom_id ); ?> .leaflet-tile-pane {
             filter: grayscale(100%) contrast(1.03);
+        }
+        .uip-map-pin-icon {
+            background: transparent;
+            border: none;
         }
     </style>
     <div id="<?php echo esc_attr( $map_dom_id ); ?>" class="uip-leaflet-map"></div>
@@ -232,17 +248,16 @@ function uip_replace_jet_map_with_leaflet( $content, $widget ) {
                 maxZoom: 16
             }).addTo(map);
 
+            var goldPinIcon = L.divIcon({
+                className: 'uip-map-pin-icon',
+                html: '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="36" viewBox="0 0 28 36" fill="none"><path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.268 21.732 0 14 0z" fill="#B89658"/><circle cx="14" cy="14" r="5" fill="#FFFFFF"/></svg>',
+                iconSize: [28, 36],
+                iconAnchor: [14, 36],
+                popupAnchor: [0, -36]
+            });
+
             cfg.markers.forEach(function(m) {
-                var opts = {};
-                if (m.icon) {
-                    opts.icon = L.icon({
-                        iconUrl: m.icon,
-                        iconSize: [m.width || 30, m.height || 30],
-                        iconAnchor: [(m.width || 30) / 2, m.height || 30],
-                        popupAnchor: [0, -(m.height || 30)]
-                    });
-                }
-                var marker = L.marker([m.lat, m.lng], opts).addTo(map);
+                var marker = L.marker([m.lat, m.lng], { icon: goldPinIcon }).addTo(map);
                 if (m.title || m.desc) {
                     var html = '<strong>' + m.title + '</strong>' + (m.desc ? '<br>' + m.desc : '');
                     marker.bindPopup(html);
