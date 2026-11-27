@@ -129,3 +129,49 @@
         padding: 24px 20px !important;
     }
 }
+
+/* ==========================================================================
+   5. Empreendimentos "O Que Torna Este Empreendimento Único?" Heading Fix
+   Prevents long word "EMPREENDIMENTO" from overflowing into right column
+   ========================================================================== */
+
+.elementor-9201 .elementor-element.elementor-element-5289262 {
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+
+.elementor-9201 .elementor-element.elementor-element-6c0dbd3,
+.elementor-element-6c0dbd3 {
+    width: 100% !important;
+    max-width: 100% !important;
+    --container-widget-width: 100% !important;
+    margin-left: 0 !important;
+    padding-right: 24px !important;
+    box-sizing: border-box !important;
+}
+
+.elementor-9201 .elementor-element.elementor-element-6c0dbd3 .elementor-heading-title,
+.elementor-element-6c0dbd3 .elementor-heading-title {
+    font-size: clamp(28px, 3.2vw, 54px) !important;
+    line-height: 1.05 !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+}
+
+@media (min-width: 1601px) {
+    .elementor-9201 .elementor-element.elementor-element-6c0dbd3 {
+        margin-left: 80px !important;
+        max-width: calc(100% - 80px) !important;
+    }
+}
+
+@media (max-width: 767px) {
+    .elementor-9201 .elementor-element.elementor-element-6c0dbd3 {
+        padding-right: 0 !important;
+    }
+
+    .elementor-9201 .elementor-element.elementor-element-6c0dbd3 .elementor-heading-title {
+        font-size: 28px !important;
+        line-height: 32px !important;
+    }
+}
